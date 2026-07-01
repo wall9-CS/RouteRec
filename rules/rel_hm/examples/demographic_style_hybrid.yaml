@@ -1,0 +1,43 @@
+version: 1
+name: demographic_style_hybrid
+description: Combine product variants with recent articles from similar customers.
+steps:
+  - op: get_customer_articles
+    output: hist_articles
+    params:
+      customers: seed_customer
+      window_days: 30
+      max_per_customer: 50
+  - op: match_articles_by_feature_conjunction
+    output: style_articles
+    params:
+      anchor_articles: hist_articles
+      features: [product_type_name, colour_group_name]
+  - op: get_customer_feature_values
+    output: demo_values
+    params:
+      customers: seed_customer
+      features: [age_bin]
+  - op: match_customers_by_feature_values
+    output: similar_customers
+    params:
+      feature_values: demo_values
+      features: [age_bin]
+  - op: get_customer_articles
+    output: demo_articles
+    params:
+      customers: similar_customers
+      window_days: 7
+      max_per_customer: 4
+  - op: union
+    output: combined
+    params:
+      inputs: [style_articles, demo_articles]
+  - op: rank_articles
+    output: ranked
+    params:
+      articles: combined
+      rank_by: [expansion_frequency, recent_popularity_7d]
+      budget: 128
+return: ranked
+

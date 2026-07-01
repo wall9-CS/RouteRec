@@ -1,0 +1,23 @@
+version: 1
+name: product_code_variant
+description: Expand history to all articles with matching product_code.
+steps:
+  - op: get_customer_articles
+    output: hist_articles
+    params:
+      customers: seed_customer
+      window_days: 60
+      max_per_customer: 50
+  - op: match_articles_by_feature_conjunction
+    output: variants
+    params:
+      anchor_articles: hist_articles
+      features: [product_code]
+  - op: rank_articles
+    output: ranked
+    params:
+      articles: variants
+      rank_by: [expansion_frequency, recent_popularity_7d]
+      budget: 128
+return: ranked
+

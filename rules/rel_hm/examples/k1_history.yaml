@@ -1,0 +1,18 @@
+version: 1
+name: k1_history
+description: Recent articles purchased by the seed customer.
+steps:
+  - op: get_customer_articles
+    output: hist_articles
+    params:
+      customers: seed_customer
+      window_days: 30
+      max_per_customer: 128
+  - op: rank_articles
+    output: ranked
+    params:
+      articles: hist_articles
+      rank_by: [expansion_frequency]
+      budget: 128
+return: ranked
+

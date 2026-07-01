@@ -1,0 +1,28 @@
+version: 1
+name: copurchaser_basket
+description: Seed history to co-purchasers, then their same-day baskets.
+steps:
+  - op: get_customer_articles
+    output: hist_articles
+    params:
+      customers: seed_customer
+      window_days: 30
+      max_per_customer: 50
+  - op: get_article_customers
+    output: copurchasers
+    params:
+      articles: hist_articles
+      window_days: 30
+      max_per_article: 32
+  - op: get_same_day_basket
+    output: baskets
+    params:
+      events: copurchasers
+  - op: rank_articles
+    output: ranked
+    params:
+      articles: baskets
+      rank_by: [expansion_frequency]
+      budget: 128
+return: ranked
+

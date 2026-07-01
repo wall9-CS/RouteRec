@@ -1,0 +1,7 @@
+version: 1
+name: unsupported_text_similarity
+status: unsupported
+description: Requires text embeddings, which are intentionally not executable in this DSL engine.
+steps: []
+return: candidates
+
